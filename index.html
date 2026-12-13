@@ -3,85 +3,142 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Slip THR - RPM</title>
+<title>Slip THR - PT. Resontolu Fuperkasa Mandiri</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   *{box-sizing:border-box;font-family:Arial,sans-serif}
   body{margin:0;background:#f0f2f5;display:flex;justify-content:center;padding:16px}
-  .card{background:#fff;width:100%;max-width:480px;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
-  h2{text-align:center;margin:0 0 4px} p.sub{text-align:center;color:#666;margin:0 0 20px;font-size:13px}
-  label{font-size:13px;font-weight:bold} input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 14px;font-size:15px}
-  button{width:100%;padding:13px;border:0;border-radius:10px;background:#1877f2;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
-  button:disabled{opacity:.6}
-  #hasil{display:none;margin-top:20px;border-top:1px dashed #ccc;padding-top:16px}
-  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
-  .row b{text-align:right}
-  .total{background:#e8f5e9;padding:12px;border-radius:10px;margin-top:12px;display:flex;justify-content:space-between;font-weight:bold;font-size:18px}
-  #pesan{color:red;text-align:center;font-size:13px;margin-top:10px}
-  .btn-print{background:#16a34a;margin-top:12px}
-  .btn-back{background:#eee;color:#333;margin-top:8px}
-  @media print{body{background:#fff;padding:0} .no-print{display:none} .card{box-shadow:none;max-width:100%}}
+  .card{background:#fff;width:100%;max-width:560px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+  .login-box{text-align:center;padding:20px 0}
+  .login-box h2{color:#0a3556;margin:0} .login-box p{color:#666;font-size:13px}
+  label{display:block;text-align:left;font-size:13px;font-weight:bold;margin-top:12px} input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-top:6px;font-size:15px}
+  .btn-login{width:100%;padding:13px;border:0;border-radius:8px;background:#0a3556;color:#fff;font-weight:bold;font-size:16px;cursor:pointer;margin-top:16px}
+  #pesan{color:red;font-size:13px;margin-top:10px}
+  #slip{display:none}
+  .judul{text-align:center}
+  .judul h2{margin:0;color:#0a3556;font-size:20px;line-height:1.2}
+  .judul p{margin:2px 0;font-size:14px}
+  .section{background:#0a3556;color:#fff;font-weight:bold;padding:8px 10px;margin:18px 0 8px;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:8px 4px;border-bottom:1px solid #eee;vertical-align:top}
+  td:first-child{width:45%;color:#555} td:last-child{font-weight:500}
+  .highlight td{background:#dbeafe;font-weight:bold;border-bottom:none}
+  .terbilang{font-style:italic;font-size:13px;margin-top:10px}
+  .ttd{text-align:right;margin-top:24px;font-weight:bold;font-size:14px}
+  .ttd .nama{margin-top:48px}
+  .btns{display:flex;gap:8px;margin-top:20px}
+  .btns button{flex:1;padding:12px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+  .btn-print{background:#16a34a;color:#fff} .btn-back{background:#eee;color:#333}
 </style>
 </head>
 <body>
 <div class="card">
-  <div id="formLogin">
+  <div id="formLogin" class="login-box">
     <h2>Slip THR</h2>
-    <p class="sub">PT. RPM - Cek THR Anda</p>
-    <label>NIK</label>
-    <input id="nik" inputmode="numeric" placeholder="Masukkan NIK">
-    <label>No. Id</label>
-    <input id="noId" placeholder="Masukkan No. Id">
-    <button id="btnLogin" onclick="login()">LIHAT SLIP</button>
+    <p>PT. Resontolu Fuperkasa Mandiri</p>
+    <label>NIK</label><input id="nik" inputmode="numeric" placeholder="Masukkan NIK">
+    <label>No. Id</label><input id="noId" placeholder="Masukkan No. Id">
+    <button class="btn-login" id="btnLogin" onclick="login()">LIHAT SLIP</button>
     <div id="pesan"></div>
   </div>
-  <div id="hasil">
-    <h2>Slip THR</h2>
-    <p class="sub" id="namaBesar" style="font-size:16px;font-weight:bold;color:#000"></p>
-    <div class="row"><span>NIK</span><b id="vNik"></b></div>
-    <div class="row"><span>No. Id</span><b id="vNoId"></b></div>
-    <div class="row"><span>Departemen</span><b id="vDept"></b></div>
-    <div class="row"><span>Jabatan</span><b id="vJab"></b></div>
-    <div class="row"><span>Agama</span><b id="vAgama"></b></div>
-    <div class="row"><span>DOH</span><b id="vDoh"></b></div>
-    <div class="row"><span>Masa Kerja</span><b id="vBulan"></b></div>
-    <div class="row"><span>UMP</span><b id="vUmp"></b></div>
-    <div class="total"><span>Total THR</span><span id="vThr"></span></div>
-    <button class="btn-print no-print" onclick="window.print()">DOWNLOAD / PRINT PDF</button>
-    <button class="btn-back no-print" onclick="logout()">KELUAR</button>
+
+  <div id="slip">
+    <div id="slipContent">
+      <div class="judul">
+        <h2>SLIP TUNJANGAN HARI RAYA (THR)</h2>
+        <p>PT. Resontolu Fuperkasa Mandiri</p>
+        <p>Tanggal Pembayaran: 15 December 2026</p>
+      </div>
+      <div class="section">DATA KARYAWAN</div>
+      <table>
+        <tr><td>Nama</td><td id="vNama"></td></tr>
+        <tr><td>No. Id</td><td id="vNoId"></td></tr>
+        <tr><td>NIK</td><td id="vNik"></td></tr>
+        <tr><td>Departemen</td><td id="vDept"></td></tr>
+        <tr><td>Jabatan</td><td id="vJab"></td></tr>
+        <tr><td>Agama</td><td id="vAgama"></td></tr>
+        <tr><td>DOH</td><td id="vDoh"></td></tr>
+      </table>
+      <div class="section">PERHITUNGAN THR</div>
+      <table>
+        <tr><td>UMP</td><td id="vUmp"></td></tr>
+        <tr><td>Jumlah Bulan untuk THR</td><td id="vBulan"></td></tr>
+        <tr><td>THR Bruto</td><td id="vBruto"></td></tr>
+        <tr><td>Potongan PPh 21</td><td id="vPot"></td></tr>
+        <tr class="highlight"><td>THR Diterima</td><td id="vThr"></td></tr>
+      </table>
+      <div class="terbilang" id="vTerbilang"></div>
+      <div class="ttd">DITERIMA OLEH<div class="nama">( <span id="vNama2"></span> )</div></div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-print" onclick="downloadSlip()">DOWNLOAD</button>
+      <button class="btn-back" onclick="logout()">KELUAR</button>
+    </div>
   </div>
 </div>
+
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxQCg4LCqFrNk9TKsvQF7Fu_Na9on-3BHA8JTcpSAXX-Uo7f33QrNAC4MqpWOAR8D3FuQ/exec";
-function formatRupiah(n){ if(!n) return "Rp 0"; return "Rp " + Number(n).toLocaleString("id-ID"); }
+function formatRupiah(n){ return "Rp " + Number(n||0).toLocaleString("id-ID"); }
+function terbilang(n){
+  const kata=["","Satu","Dua","Tiga","Empat","Lima","Enam","Tujuh","Delapan","Sembilan","Sepuluh","Sebelas"];
+  n=Math.floor(n); if(n<12) return kata[n]; if(n<20) return terbilang(n-10)+" Belas";
+  if(n<100) return terbilang(Math.floor(n/10))+" Puluh "+terbilang(n%10);
+  if(n<200) return "Seratus "+terbilang(n-100);
+  if(n<1000) return terbilang(Math.floor(n/100))+" Ratus "+terbilang(n%100);
+  if(n<2000) return "Seribu "+terbilang(n-1000);
+  if(n<1000000) return terbilang(Math.floor(n/1000))+" Ribu "+terbilang(n%1000);
+  if(n<1000000000) return terbilang(Math.floor(n/1000000))+" Juta "+terbilang(n%1000000);
+  return "";
+}
 async function login(){
-  const nik = document.getElementById("nik").value.trim();
-  const noId = document.getElementById("noId").value.trim();
-  const pesan = document.getElementById("pesan");
-  const btn = document.getElementById("btnLogin");
-  if(!nik || !noId){ pesan.innerText="Isi NIK dan No. Id dulu"; return; }
+  const nik=document.getElementById("nik").value.trim();
+  const noId=document.getElementById("noId").value.trim();
+  const pesan=document.getElementById("pesan"); const btn=document.getElementById("btnLogin");
+  if(!nik||!noId){pesan.innerText="Isi NIK dan No. Id dulu";return;}
   btn.disabled=true; btn.innerText="Memuat..."; pesan.innerText="";
   try{
-    const res = await fetch(API_URL + "?nik=" + encodeURIComponent(nik) + "&noId=" + encodeURIComponent(noId));
-    const data = await res.json();
-    if(data.success){
+    const res=await fetch(API_URL+"?nik="+encodeURIComponent(nik)+"&noId="+encodeURIComponent(noId));
+    const d=await res.json();
+    if(d.success){
+      const bruto=Math.round(Number(d.ump||0)*Number(d.jumlahBulan||0)/12);
+      const pot=0;
+      const terima=d.jumlahTHR ? Number(d.jumlahTHR) : (bruto-pot);
       document.getElementById("formLogin").style.display="none";
-      document.getElementById("hasil").style.display="block";
-      document.getElementById("namaBesar").innerText = data.nama || "";
-      document.getElementById("vNik").innerText = data.nik || "";
-      document.getElementById("vNoId").innerText = data.noId || "";
-      document.getElementById("vDept").innerText = data.departemen || "-";
-      document.getElementById("vJab").innerText = data.jabatan || "-";
-      document.getElementById("vAgama").innerText = data.agama || "-";
-      document.getElementById("vDoh").innerText = data.doh || "-";
-      document.getElementById("vBulan").innerText = (data.jumlahBulan || 0) + " Bulan";
-      document.getElementById("vUmp").innerText = formatRupiah(data.ump);
-      document.getElementById("vThr").innerText = formatRupiah(data.jumlahTHR);
-    } else { pesan.innerText = data.message || "NIK / No. Id tidak ditemukan"; }
-  } catch(e){ pesan.innerText = "Gagal konek ke server, coba lagi. " + e; }
+      document.getElementById("slip").style.display="block";
+      document.getElementById("vNama").innerText=d.nama||"";
+      document.getElementById("vNama2").innerText=d.nama||"";
+      document.getElementById("vNoId").innerText=d.noId||"";
+      document.getElementById("vNik").innerText=d.nik||"";
+      document.getElementById("vDept").innerText=d.departemen||"-";
+      document.getElementById("vJab").innerText=d.jabatan||"-";
+      document.getElementById("vAgama").innerText=d.agama||"-";
+      document.getElementById("vDoh").innerText=d.doh||"-";
+      document.getElementById("vUmp").innerText=formatRupiah(d.ump);
+      document.getElementById("vBulan").innerText=(d.jumlahBulan||0)+" Bulan";
+      document.getElementById("vBruto").innerText=formatRupiah(bruto);
+      document.getElementById("vPot").innerText=formatRupiah(pot);
+      document.getElementById("vThr").innerText=formatRupiah(terima);
+      document.getElementById("vTerbilang").innerText="Terbilang: "+terbilang(terima).trim()+" Rupiah";
+    } else { pesan.innerText=d.message||"NIK / No. Id tidak ditemukan"; }
+  }catch(e){ pesan.innerText="Gagal konek ke server, coba lagi."; }
   btn.disabled=false; btn.innerText="LIHAT SLIP";
 }
+function downloadSlip(){
+  const nama = document.getElementById("vNama").innerText || "Slip-THR";
+  const element = document.getElementById("slipContent");
+  const opt = {
+    margin: 10,
+    filename: "Slip-THR-" + nama + ".pdf",
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+  };
+  html2pdf().set(opt).from(element).save();
+}
 function logout(){
-  document.getElementById("hasil").style.display="none";
+  document.getElementById("slip").style.display="none";
   document.getElementById("formLogin").style.display="block";
   document.getElementById("nik").value=""; document.getElementById("noId").value="";
 }
