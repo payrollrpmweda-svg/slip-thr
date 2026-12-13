@@ -15,16 +15,18 @@
   .btn-login{width:100%;padding:13px;border:0;border-radius:8px;background:#0a3556;color:#fff;font-weight:bold;font-size:16px;cursor:pointer;margin-top:16px}
   #pesan{color:red;font-size:13px;margin-top:10px}
   #slip{display:none}
+  #slipContent{width:100%;background:#fff;padding:10px}
   .judul{text-align:center}
   .judul h2{margin:0;color:#0a3556;font-size:20px;line-height:1.2}
   .judul p{margin:2px 0;font-size:14px}
-  .section{background:#0a3556;color:#fff;font-weight:bold;padding:8px 10px;margin:18px 0 8px;font-size:14px}
+  .section{background:#0a3556;color:#fff;font-weight:bold;padding:8px 10px;margin:18px 0 8px;font-size:14px;page-break-inside:avoid}
   table{width:100%;border-collapse:collapse;font-size:14px}
+  tr, td{page-break-inside:avoid}
   td{padding:8px 4px;border-bottom:1px solid #eee;vertical-align:top}
   td:first-child{width:45%;color:#555} td:last-child{font-weight:500}
   .highlight td{background:#dbeafe;font-weight:bold;border-bottom:none}
   .terbilang{font-style:italic;font-size:13px;margin-top:10px}
-  .ttd{text-align:right;margin-top:24px;font-weight:bold;font-size:14px}
+  .ttd{text-align:right;margin-top:24px;font-weight:bold;font-size:14px;page-break-inside:avoid}
   .ttd .nama{margin-top:48px}
   .btns{display:flex;gap:8px;margin-top:20px}
   .btns button{flex:1;padding:12px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
@@ -129,11 +131,12 @@ function downloadSlip(){
   const nama = document.getElementById("vNama").innerText || "Slip-THR";
   const element = document.getElementById("slipContent");
   const opt = {
-    margin: 10,
+    margin: [5,5,5,5],
     filename: "Slip-THR-" + nama + ".pdf",
     image: { type: "jpeg", quality: 0.98 },
-    html2canvas: { scale: 2 },
-    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+    html2canvas: { scale: 2, useCORS: true, windowWidth: 800 },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
   };
   html2pdf().set(opt).from(element).save();
 }
