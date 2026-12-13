@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slip THR - RPM</title>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#f0f2f5;display:flex;justify-content:center;padding:16px}
+  .card{background:#fff;width:100%;max-width:480px;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+  h2{text-align:center;margin:0 0 4px} p.sub{text-align:center;color:#666;margin:0 0 20px;font-size:13px}
+  label{font-size:13px;font-weight:bold} input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 14px;font-size:15px}
+  button{width:100%;padding:13px;border:0;border-radius:10px;background:#1877f2;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+  button:disabled{opacity:.6}
+  #hasil{display:none;margin-top:20px;border-top:1px dashed #ccc;padding-top:16px}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
+  .row b{text-align:right}
+  .total{background:#e8f5e9;padding:12px;border-radius:10px;margin-top:12px;display:flex;justify-content:space-between;font-weight:bold;font-size:18px}
+  #pesan{color:red;text-align:center;font-size:13px;margin-top:10px}
+  .btn-print{background:#16a34a;margin-top:12px}
+  .btn-back{background:#eee;color:#333;margin-top:8px}
+  @media print{body{background:#fff;padding:0} .no-print{display:none} .card{box-shadow:none;max-width:100%}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="formLogin">
+    <h2>Slip THR</h2>
+    <p class="sub">PT. RPM - Cek THR Anda</p>
+    <label>NIK</label>
+    <input id="nik" inputmode="numeric" placeholder="Masukkan NIK">
+    <label>No. Id</label>
+    <input id="noId" placeholder="Masukkan No. Id">
+    <button id="btnLogin" onclick="login()">LIHAT SLIP</button>
+    <div id="pesan"></div>
+  </div>
+  <div id="hasil">
+    <h2>Slip THR</h2>
+    <p class="sub" id="namaBesar" style="font-size:16px;font-weight:bold;color:#000"></p>
+    <div class="row"><span>NIK</span><b id="vNik"></b></div>
+    <div class="row"><span>No. Id</span><b id="vNoId"></b></div>
+    <div class="row"><span>Departemen</span><b id="vDept"></b></div>
+    <div class="row"><span>Jabatan</span><b id="vJab"></b></div>
+    <div class="row"><span>Agama</span><b id="vAgama"></b></div>
+    <div class="row"><span>DOH</span><b id="vDoh"></b></div>
+    <div class="row"><span>Masa Kerja</span><b id="vBulan"></b></div>
+    <div class="row"><span>UMP</span><b id="vUmp"></b></div>
+    <div class="total"><span>Total THR</span><span id="vThr"></span></div>
+    <button class="btn-print no-print" onclick="window.print()">DOWNLOAD / PRINT PDF</button>
+    <button class="btn-back no-print" onclick="logout()">KELUAR</button>
+  </div>
+</div>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxQCg4LCqFrNk9TKsvQF7Fu_Na9on-3BHA8JTcpSAXX-Uo7f33QrNAC4MqpWOAR8D3FuQ/exec";
+function formatRupiah(n){ if(!n) return "Rp 0"; return "Rp " + Number(n).toLocaleString("id-ID"); }
+async function login(){
+  const nik = document.getElementById("nik").value.trim();
+  const noId = document.getElementById("noId").value.trim();
+  const pesan = document.getElementById("pesan");
+  const btn = document.getElementById("btnLogin");
+  if(!nik || !noId){ pesan.innerText="Isi NIK dan No. Id dulu"; return; }
+  btn.disabled=true; btn.innerText="Memuat..."; pesan.innerText="";
+  try{
+    const res = await fetch(API_URL + "?nik=" + encodeURIComponent(nik) + "&noId=" + encodeURIComponent(noId));
+    const data = await res.json();
+    if(data.success){
+      document.getElementById("formLogin").style.display="none";
+      document.getElementById("hasil").style.display="block";
+      document.getElementById("namaBesar").innerText = data.nama || "";
+      document.getElementById("vNik").innerText = data.nik || "";
+      document.getElementById("vNoId").innerText = data.noId || "";
+      document.getElementById("vDept").innerText = data.departemen || "-";
+      document.getElementById("vJab").innerText = data.jabatan || "-";
+      document.getElementById("vAgama").innerText = data.agama || "-";
+      document.getElementById("vDoh").innerText = data.doh || "-";
+      document.getElementById("vBulan").innerText = (data.jumlahBulan || 0) + " Bulan";
+      document.getElementById("vUmp").innerText = formatRupiah(data.ump);
+      document.getElementById("vThr").innerText = formatRupiah(data.jumlahTHR);
+    } else { pesan.innerText = data.message || "NIK / No. Id tidak ditemukan"; }
+  } catch(e){ pesan.innerText = "Gagal konek ke server, coba lagi. " + e; }
+  btn.disabled=false; btn.innerText="LIHAT SLIP";
+}
+function logout(){
+  document.getElementById("hasil").style.display="none";
+  document.getElementById("formLogin").style.display="block";
+  document.getElementById("nik").value=""; document.getElementById("noId").value="";
+}
+</script>
+</body>
+</html>
