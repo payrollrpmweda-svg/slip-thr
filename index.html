@@ -132,17 +132,20 @@ async function downloadSlip(){
   btn.innerText="MEMBUAT PDF..."; btn.disabled=true;
   const nama = document.getElementById("vNama").innerText || "Slip-THR";
   const element = document.getElementById("slipContent");
-  const canvas = await html2canvas(element, {scale:2, useCORS:true, backgroundColor:"#ffffff"});
-  const imgData = canvas.toDataURL("image/jpeg", 0.98);
+  // Render lebih tajam di HP
+  const canvas = await html2canvas(element, {scale:3, useCORS:true, backgroundColor:"#ffffff"});
+  const imgData = canvas.toDataURL("image/jpeg", 1.0);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({unit:"mm", format:"a4", orientation:"portrait"});
-  const pageW = 210, pageH = 297, margin = 10;
-  const imgW = pageW - margin*2;
+  // KERTAS TETAP A4, TAPI LEBAR SLIP DIPERKECIL DAN DITENGAH
+  const pageW = 210, pageH = 297;
+  const imgW = 160; // <-- ini lebarnya, tadinya 190 (terlalu lebar). 160 lebih ramping & rapi
   let imgH = canvas.height * imgW / canvas.width;
-  // PAKSA 1 HALAMAN: kalau tinggi melebihi A4, kecilkan sampai muat
-  const maxH = pageH - margin*2;
+  const maxH = pageH - 20;
   if(imgH > maxH){ imgH = maxH; }
-  pdf.addImage(imgData, "JPEG", margin, margin, imgW, imgH);
+  const x = (pageW - imgW) / 2; // ditengah
+  const y = 15; // jarak dari atas
+  pdf.addImage(imgData, "JPEG", x, y, imgW, imgH);
   pdf.save("Slip-THR-" + nama + ".pdf");
   btn.innerText="DOWNLOAD"; btn.disabled=false;
 }
