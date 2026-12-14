@@ -132,19 +132,34 @@ async function downloadSlip(){
   btn.innerText="MEMBUAT PDF..."; btn.disabled=true;
   const nama = document.getElementById("vNama").innerText || "Slip-THR";
   const element = document.getElementById("slipContent");
-  // Render lebih tajam di HP
   const canvas = await html2canvas(element, {scale:3, useCORS:true, backgroundColor:"#ffffff"});
   const imgData = canvas.toDataURL("image/jpeg", 1.0);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({unit:"mm", format:"a4", orientation:"portrait"});
-  // KERTAS TETAP A4, TAPI LEBAR SLIP DIPERKECIL DAN DITENGAH
-  const pageW = 210, pageH = 297;
-  const imgW = 160; // <-- ini lebarnya, tadinya 190 (terlalu lebar). 160 lebih ramping & rapi
-  let imgH = canvas.height * imgW / canvas.width;
-  const maxH = pageH - 20;
-  if(imgH > maxH){ imgH = maxH; }
-  const x = (pageW - imgW) / 2; // ditengah
-  const y = 15; // jarak dari atas
+
+  // KERTAS A4 = 210 x 297 mm
+  // Batas maksimal yang boleh dipakai (sisakan margin 10mm)
+  const maxW = 190; // lebar maksimal
+  const maxH = 277; // tinggi maksimal (297 - 10 atas - 10 bawah)
+
+  // Rasio asli slip, ini kuncinya biar tidak gepeng
+  const ratio = canvas.width / canvas.height;
+
+  // Mulai dari lebar maksimal dulu
+  let imgW = maxW;
+  let imgH = imgW / ratio;
+
+  // JIKA PANJANG TIDAK MUAT 1 HALAMAN, KECILKAN LEBARNYA
+  // Tinggi dan lebar dikecilkan BERSAMAAN pakai rasio yang sama
+  if(imgH > maxH){
+    imgH = maxH;
+    imgW = imgH * ratio; // lebar ikut mengecil, jadi tidak gepeng
+  }
+
+  // Posisikan ditengah kertas A4
+  const x = (210 - imgW) / 2;
+  const y = (297 - imgH) / 2;
+
   pdf.addImage(imgData, "JPEG", x, y, imgW, imgH);
   pdf.save("Slip-THR-" + nama + ".pdf");
   btn.innerText="DOWNLOAD"; btn.disabled=false;
